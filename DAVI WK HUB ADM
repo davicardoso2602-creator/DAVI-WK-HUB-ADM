@@ -1,0 +1,344 @@
+
+--========================================
+--          DAVI ADM VISUAL
+--          MOBILE EDITION
+--========================================
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+local CoreGui = game:GetService("CoreGui")
+
+local old = CoreGui:FindFirstChild("DAVI_ADM")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DAVI_ADM"
+gui.ResetOnSpawn = false
+gui.Parent = CoreGui
+
+local function corner(obj, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0,radius)
+    c.Parent = obj
+end
+
+local function stroke(obj)
+    local s = Instance.new("UIStroke")
+    s.Color = Color3.fromRGB(0,170,255)
+    s.Thickness = 1.3
+    s.Parent = obj
+end
+
+-- PAINEL PRINCIPAL
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(340,500)
+main.Position = UDim2.new(.5,-170,.5,-250)
+main.BackgroundColor3 = Color3.fromRGB(12,16,28)
+main.Parent = gui
+corner(main,15)
+stroke(main)
+
+-- CABEÇALHO
+
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1,0,0,45)
+header.BackgroundColor3 = Color3.fromRGB(17,29,49)
+header.Parent = main
+corner(header,12)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,-100,1,0)
+title.Position = UDim2.fromOffset(12,0)
+title.BackgroundTransparency = 1
+title.Text = "🚄 DAVI ADM"
+title.TextColor3 = Color3.fromRGB(0,190,255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 21
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+-- MINIMIZAR
+
+local minus = Instance.new("TextButton")
+minus.Size = UDim2.fromOffset(35,32)
+minus.Position = UDim2.new(1,-80,0,6)
+minus.Text = "-"
+minus.TextSize = 23
+minus.BackgroundColor3 = Color3.fromRGB(35,65,95)
+minus.TextColor3 = Color3.new(1,1,1)
+minus.Parent = header
+corner(minus,7)
+
+-- FECHAR
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(35,32)
+close.Position = UDim2.new(1,-40,0,6)
+close.Text = "X"
+close.TextSize = 18
+close.BackgroundColor3 = Color3.fromRGB(170,45,55)
+close.TextColor3 = Color3.new(1,1,1)
+close.Parent = header
+corner(close,7)
+
+-- RESTAURAR
+
+local reopen = Instance.new("TextButton")
+reopen.Size = UDim2.fromOffset(115,40)
+reopen.Position = UDim2.new(0,10,.5,0)
+reopen.Text = "🚄 DAVI ADM"
+reopen.TextColor3 = Color3.new(1,1,1)
+reopen.BackgroundColor3 = Color3.fromRGB(12,35,60)
+reopen.Visible = false
+reopen.Parent = gui
+corner(reopen,9)
+stroke(reopen)
+
+minus.MouseButton1Click:Connect(function()
+    main.Visible = false
+    reopen.Visible = true
+end)
+
+reopen.MouseButton1Click:Connect(function()
+    main.Visible = true
+    reopen.Visible = false
+end)
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+-- ARRASTAR PAINEL
+
+local dragging = false
+local dragStart, startPos
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseMovement
+    ) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- SELETOR DE JOGADORES
+
+local selectedPlayer = nil
+
+local playerBox = Instance.new("Frame")
+playerBox.Size = UDim2.new(1,-20,0,145)
+playerBox.Position = UDim2.fromOffset(10,52)
+playerBox.BackgroundColor3 = Color3.fromRGB(20,30,47)
+playerBox.Parent = main
+corner(playerBox,9)
+
+local nickBox = Instance.new("TextBox")
+nickBox.Size = UDim2.new(1,-12,0,32)
+nickBox.Position = UDim2.fromOffset(6,5)
+nickBox.PlaceholderText = "🔎 Pesquisar jogador..."
+nickBox.Text = ""
+nickBox.TextColor3 = Color3.new(1,1,1)
+nickBox.BackgroundColor3 = Color3.fromRGB(35,48,68)
+nickBox.Font = Enum.Font.Gotham
+nickBox.TextSize = 13
+nickBox.Parent = playerBox
+corner(nickBox,7)
+
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(1,-12,0,95)
+list.Position = UDim2.fromOffset(6,43)
+list.BackgroundColor3 = Color3.fromRGB(14,21,35)
+list.ScrollBarThickness = 3
+list.Parent = playerBox
+corner(list,7)
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0,3)
+layout.Parent = list
+
+local function refreshPlayers()
+    for _,v in ipairs(list:GetChildren()) do
+        if v:IsA("TextButton") then
+            v:Destroy()
+        end
+    end
+
+    for _,plr in ipairs(Players:GetPlayers()) do
+        local b = Instance.new("TextButton")
+        b.Size = UDim2.new(1,-5,0,28)
+        b.BackgroundColor3 =
+            selectedPlayer == plr
+            and Color3.fromRGB(0,110,190)
+            or Color3.fromRGB(35,48,68)
+
+        b.Text = plr.DisplayName.." (@"..plr.Name..")"
+        b.TextColor3 = Color3.new(1,1,1)
+        b.Font = Enum.Font.Gotham
+        b.TextSize = 12
+        b.Parent = list
+        corner(b,6)
+
+        b.MouseButton1Click:Connect(function()
+            selectedPlayer = plr
+            nickBox.Text = plr.Name
+            refreshPlayers()
+        end)
+    end
+
+    list.CanvasSize = UDim2.fromOffset(
+        0,layout.AbsoluteContentSize.Y+5
+    )
+end
+
+nickBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local query = nickBox.Text:lower()
+
+    selectedPlayer = nil
+
+    for _,b in ipairs(list:GetChildren()) do
+        if b:IsA("TextButton") then
+            b.Visible =
+                b.Text:lower():find(query,1,true) ~= nil
+        end
+    end
+end)
+
+Players.PlayerAdded:Connect(refreshPlayers)
+
+Players.PlayerRemoving:Connect(function(plr)
+    if selectedPlayer == plr then
+        selectedPlayer = nil
+        nickBox.Text = ""
+    end
+    refreshPlayers()
+end)
+
+refreshPlayers()
+
+-- MOTIVO DO KICK
+
+local reasonBox = Instance.new("TextBox")
+reasonBox.Size = UDim2.new(1,-20,0,35)
+reasonBox.Position = UDim2.fromOffset(10,205)
+reasonBox.PlaceholderText = "Motivo do Kick..."
+reasonBox.Text = ""
+reasonBox.TextColor3 = Color3.new(1,1,1)
+reasonBox.BackgroundColor3 = Color3.fromRGB(25,35,52)
+reasonBox.Font = Enum.Font.Gotham
+reasonBox.TextSize = 13
+reasonBox.Parent = main
+corner(reasonBox,8)
+
+-- BOTÃO KICK DEMONSTRATIVO
+
+local kick = Instance.new("TextButton")
+kick.Size = UDim2.new(1,-20,0,35)
+kick.Position = UDim2.fromOffset(10,247)
+kick.Text = "KICK PLAYER"
+kick.TextColor3 = Color3.new(1,1,1)
+kick.BackgroundColor3 = Color3.fromRGB(160,45,55)
+kick.Font = Enum.Font.GothamBold
+kick.TextSize = 13
+kick.Parent = main
+corner(kick,8)
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1,-20,0,22)
+status.Position = UDim2.fromOffset(10,285)
+status.BackgroundTransparency = 1
+status.Text = "Selecione um jogador"
+status.TextColor3 = Color3.fromRGB(0,190,255)
+status.TextSize = 11
+status.Font = Enum.Font.Gotham
+status.Parent = main
+
+kick.MouseButton1Click:Connect(function()
+    if not selectedPlayer then
+        status.Text = "Selecione um jogador!"
+        return
+    end
+
+    if reasonBox.Text == "" then
+        status.Text = "Digite o motivo!"
+        return
+    end
+
+    status.Text = "DEMONSTRAÇÃO: "..selectedPlayer.Name
+end)
+
+-- 25 COMANDOS VISUAIS
+
+local commands = {
+"KICK","JAIL","UNJAIL","BAN","UNBAN",
+"BRING","GOTO","FREEZE","UNFREEZE","RESPAWN",
+"KILL","HEAL","GOD MODE","FLY","NOCLIP",
+"SPECTATE","UNSPECTATE","SHUTDOWN","ANNOUNCE","GIVE TOOL",
+"TELEPORT ALL","JAIL ALL","UNJAIL ALL","SPEED","JUMP"
+}
+
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1,-20,1,-325)
+scroll.Position = UDim2.fromOffset(10,315)
+scroll.BackgroundTransparency = 1
+scroll.ScrollBarThickness = 3
+scroll.ScrollBarImageColor3 = Color3.fromRGB(0,170,255)
+scroll.Parent = main
+
+local grid = Instance.new("UIGridLayout")
+grid.CellSize = UDim2.fromOffset(145,38)
+grid.CellPadding = UDim2.fromOffset(8,7)
+grid.Parent = scroll
+
+for _,name in ipairs(commands) do
+    local b = Instance.new("TextButton")
+    b.Name = name
+    b.Text = "⚡ "..name
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 11
+    b.BackgroundColor3 = Color3.fromRGB(25,45,70)
+    b.Parent = scroll
+    corner(b,8)
+    stroke(b)
+
+    b.MouseButton1Click:Connect(function()
+        status.Text = name.." - DEMONSTRAÇÃO VISUAL"
+    end)
+end
+
+local function updateCanvas()
+    scroll.CanvasSize = UDim2.fromOffset(
+        0,grid.AbsoluteContentSize.Y+10
+    )
+end
+
+grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateCanvas)
+updateCanvas()
+
+print("DAVI ADM CARREGADO!")
