@@ -1,0 +1,74 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DAVI_ADM"
+gui.ResetOnSpawn = false
+gui.Parent = game:GetService("CoreGui")
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.fromOffset(310, 260)
+frame.Position = UDim2.new(0.5, -155, 0.5, -130)
+frame.BackgroundColor3 = Color3.fromRGB(12, 15, 25)
+frame.Active = true
+frame.Draggable = true
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, -70, 0, 38)
+title.BackgroundTransparency = 1
+title.Text = "DAVI ADM"
+title.TextColor3 = Color3.fromRGB(0, 170, 255)
+title.TextSize = 20
+title.Font = Enum.Font.GothamBold
+
+local close = Instance.new("TextButton", frame)
+close.Size = UDim2.fromOffset(30, 30)
+close.Position = UDim2.new(1, -35, 0, 4)
+close.Text = "X"
+close.Parent = frame
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+local minimize = Instance.new("TextButton", frame)
+minimize.Size = UDim2.fromOffset(30, 30)
+minimize.Position = UDim2.new(1, -70, 0, 4)
+minimize.Text = "-"
+minimize.Parent = frame
+
+local content = Instance.new("Frame", frame)
+content.Position = UDim2.fromOffset(10, 45)
+content.Size = UDim2.new(1, -20, 1, -55)
+content.BackgroundTransparency = 1
+
+local layout = Instance.new("UIListLayout", content)
+layout.Padding = UDim.new(0, 6)
+
+local function addButton(name)
+    local button = Instance.new("TextButton", content)
+    button.Size = UDim2.new(1, 0, 0, 30)
+    button.BackgroundColor3 = Color3.fromRGB(25, 35, 55)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Text = name
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamBold
+    Instance.new("UICorner", button)
+    return button
+end
+
+local info = addButton("JOGADORES: " .. #Players:GetPlayers())
+Players.PlayerAdded:Connect(function()
+    info.Text = "JOGADORES: " .. #Players:GetPlayers()
+end)
+
+minimize.MouseButton1Click:Connect(function()
+    content.Visible = not content.Visible
+    frame.Size = content.Visible
+        and UDim2.fromOffset(310, 260)
+        or UDim2.fromOffset(310, 42)
+end)
+
+addButton("PAINEL DAVI ADM")
